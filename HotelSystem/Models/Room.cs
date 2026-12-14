@@ -1,6 +1,6 @@
 namespace HotelSystem.Models;
 
-public class Romm
+public class Room
 {
     private int _roomNumber;
     private decimal _roomPrice;

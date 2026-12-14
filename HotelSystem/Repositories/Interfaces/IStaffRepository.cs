@@ -3,7 +3,7 @@ namespace HotelSystem.Repositories.Interfaces;
 
 public interface IStaffRepository
 {
-   List<Staff>GetAll();
+   List<Staff> GetAll();
    Staff? GetById(int Id); 
 }
 
