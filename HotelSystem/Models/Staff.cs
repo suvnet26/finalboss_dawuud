@@ -2,18 +2,7 @@ namespace HotelSystem.Models;
 
 public class Staff
 {
-    private string _name="";
     public int Id{get; set;}
-    public string Name
-    {
-        get{return _name;}
-        set
-        {
-            if(string.IsNullOrWhiteSpace(value))
-            throw new HotelException("Personals namn får inte vara tomt");
-            _name= value.Trim();
-
-        }
-    }
+    public string Name{get; set;} = "";
 
 }
