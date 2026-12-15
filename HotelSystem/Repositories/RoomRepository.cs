@@ -99,7 +99,7 @@ public class RoomRepository : IRoomRepository
         using var connection= _database.GetConnection();
         connection.Open();
 
-        string sql= "insert into Rooms(Room_Number, RoomPrice, RoomTypeId, IsActive)" +
+        string sql= "insert into Rooms(Room_Number, RoomPrice, RoomTypeId, IsActive) " +
         "values (@number, @price, @typeId, @active)";
         using var command= new MySqlCommand(sql, connection);
         command.Parameters.AddWithValue("@number", room.RoomNumber);
