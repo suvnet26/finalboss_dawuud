@@ -33,6 +33,7 @@ public class GuestRepository : IGuestRepository
         }
         return guests;
     }
+    //hämta en gäst från databasen med hjälv av ID, om ingen gäst hittas returnera null
     public Guest? GetById(int Id)
     {
         using var connection= _database.GetConnection();
@@ -53,11 +54,12 @@ public class GuestRepository : IGuestRepository
         return null;
 
     }
+    //spara en ny gäst
     public void Add(Guest guest)
     {
         using var connection= _database.GetConnection();
         connection.Open();
-        string sql = "SELECT ID, Name FROM Guests WHERE ID = @id";
+        string sql = "insert into Guests (Name) values (@name)";
 
         using var command= new MySqlCommand(sql, connection);
         command.Parameters.AddWithValue("@name", guest.Name);
