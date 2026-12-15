@@ -1,3 +1,4 @@
+using System.Linq;
 namespace HotelSystem.Models;
 
 public class Booking
@@ -13,7 +14,7 @@ public class Booking
     public string GuestName{get; set;}
 
     //Listan över rum som ingår i gästens bokning
-    List<RoomToBooking> Rooms{get;set;}= new List<RoomToBooking>();
+    public List<RoomToBooking> Rooms {get; set;} = new List<RoomToBooking>();
 
 //Kontrollera om gästen har checkat ut från bokningen
 public bool IsCheckedOut => Rooms.Count> 0 && Rooms.All(r=> r.IsCheckedOut);

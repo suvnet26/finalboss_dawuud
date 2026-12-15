@@ -8,5 +8,5 @@ public interface IBookingRepository
    void Add(Booking booking);
    void Update(Booking booking);
    void UpdateCheckedIn(int roomToBookingId, DateTime date);
-   void UpdateCheckedOut(int roomBookingId, DateTime date); 
+   void UpdateCheckedOut(int roomToBookingId, DateTime date); 
 }

@@ -1,4 +1,4 @@
-namespace HotelSystem .Models;
+namespace HotelSystem.Models;
 
 public class Guest
 {
