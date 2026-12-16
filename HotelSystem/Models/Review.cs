@@ -6,4 +6,5 @@ public class Review
     public string Comments{get; set;}= "";
     public int Grade{get; set;}
     public int BookingId{get;set;}
+    public string BookingCode { get; set; } = "";
 }

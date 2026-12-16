@@ -200,7 +200,7 @@ public class BookingService
 
     }
     // VISA BOKNINGAR
-    public List<Booking> GetAllBooking()
+    public List<Booking> GetAllBookings()
     {
         return _bookingRepository.GetAll();
     }
