@@ -55,47 +55,55 @@ public class RoomRepository
                        JOIN RoomTypes rt ON r.RoomTypeId = rt.RoomTypeId
                        ORDER BY r.RoomNumber";
 
-        return ReadRooms(sql, null);
-    }
-
-    // Visar rum som har status Available och inte har en överlappande bokning under perioden
-    public List<Room> GetAvailableRooms(DateTime checkIn, DateTime checkOut)
-    {
-        string sql = @"SELECT r.RoomId, r.RoomNumber, rt.Name AS RoomTypeName, r.PricePerNight, r.Status
-                       FROM Rooms r
-                       JOIN RoomTypes rt ON r.RoomTypeId = rt.RoomTypeId
-                       WHERE r.Status = 'Available'
-                       AND r.RoomId NOT IN (
-                           SELECT br.RoomId
-                           FROM BookingRooms br
-                           JOIN Bookings b ON br.BookingId = b.BookingId
-                           WHERE b.Status IN ('Booked', 'CheckedIn')
-                           AND b.CheckInDate < @CheckOut
-                           AND b.CheckOutDate > @CheckIn
-                       )
-                       ORDER BY r.RoomNumber";
-
-        return ReadRooms(sql, command =>
-        {
-            command.Parameters.AddWithValue("@CheckIn", checkIn);
-            command.Parameters.AddWithValue("@CheckOut", checkOut);
-        });
-    }
-
-    // Hjälpmetod: kör en SELECT och gör om varje rad till ett Room-objekt
-    private List<Room> ReadRooms(string sql, Action<MySqlCommand>? addParameters)
-    {
         List<Room> rooms = new List<Room>();
-
         using MySqlConnection connection = _db.CreateConnection();
         connection.Open();
         using MySqlCommand command = new MySqlCommand(sql, connection);
-        addParameters?.Invoke(command);
         using MySqlDataReader reader = command.ExecuteReader();
 
         while (reader.Read())
         {
             rooms.Add(new Room
+                
+            {
+                RoomId = reader.GetInt32("RoomId"),
+                RoomNumber = reader.GetString("RoomNumber"),
+                RoomTypeName = reader.GetString("RoomTypeName"),
+                PricePerNight = reader.GetDecimal("PricePerNight"),
+                Status = reader.GetString("Status")
+            });
+        }
+        return rooms;
+            
+        }
+         // Visar lediga rum: status Available och ingen överlappande bokning 
+
+       public List<Room> GetAvailableRooms(DateTime checkIn, DateTime checkOut)
+    {
+        string sql = @"SELECT r.RoomId, r.RoomNumber, rt.Name AS RoomTypeName, r.PricePerNight, r.Status
+        FROM Rooms r
+        JOIN RoomTypes rt ON r.RoomTypeId = rt.RoomTypeId
+        WHERE r.Status = 'Available'
+        AND r.RoomId NOT IN ( SELECT br.RoomId
+        FROM BookingRooms br
+        JOIN Bookings b ON br.BookingId = b.BookingId
+        WHERE b.Status IN ('Booked', 'CheckedIn')
+        AND b.CheckInDate < @CheckOut
+        AND b.CheckOutDate > @CheckIn)
+        ORDER BY r.RoomNumber";
+
+        List<Room> rooms = new List<Room>();
+
+        using MySqlConnection connection = _db.CreateConnection();
+        connection.Open();
+        using MySqlCommand command = new MySqlCommand(sql, connection);
+        command.Parameters.AddWithValue("@CheckIn", checkIn);
+        command.Parameters.AddWithValue("@CheckOut", checkOut);
+        using MySqlDataReader reader = command.ExecuteReader();
+
+        while(reader.Read())
+        {
+                rooms.Add(new Room
             {
                 RoomId = reader.GetInt32("RoomId"),
                 RoomNumber = reader.GetString("RoomNumber"),
@@ -107,3 +115,5 @@ public class RoomRepository
         return rooms;
     }
 }
+
+
