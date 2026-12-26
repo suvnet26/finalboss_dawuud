@@ -16,7 +16,7 @@ public class GuestRepository
 
         using MySqlConnection connection= _db.CreateConnection();
         connection.Open();
-        using MySqlCommand = new MySqlCommand(sql, connection);
+        using MySqlCommand command= new MySqlCommand(sql, connection);
         using MySqlDataReader reader = command.ExecuteReader();
 
         while (reader.Read())
@@ -38,7 +38,7 @@ public class GuestRepository
         using MySqlConnection connection = _db.CreateConnection();
         connection.Open();
         using MySqlCommand command = new MySqlCommand(sql, connection);
-        command.Parameters.AddWithValue("@GuestId, guestId");
+        command.Parameters.AddWithValue("@GuestId", guestId);
         using MySqlDataReader reader = command.ExecuteReader();
 
         if (reader.Read())
@@ -46,7 +46,7 @@ public class GuestRepository
             return new Guest
             {
                 GuestId = reader.GetInt32("GuestId"),
-                NamedWaitHandleOptions = reader.GetString("Name"),
+                Name = reader.GetString("Name"),
                 Phone = reader.GetString("Phone")
             };
         }
