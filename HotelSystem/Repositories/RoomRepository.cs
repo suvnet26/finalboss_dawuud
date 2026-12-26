@@ -1,82 +1,93 @@
 using MySqlConnector;
 public class RoomRepository
 {
-    private readonly Database _db;
-    public RoomRepository(Database db)
+    private readonly Database db;
+    public RoomRepository(Database database)
     {
-        _db = db;
+        db = database;
     }
+    //lägger till ett nytt rum med status Available
     public void AddRoom(string roomNumber, int roomTypeId, decimal pricePerNight)
     {
         string sql = "insert into Rooms(RoomNumber, RoomTypeId, PricePerNight, Status) values(@RoomNumber, @RoomTypeId, @Price, 'Available')";
 
-        using MySqlConnection connection = _db.CreateConnection();
-        connection.Open();
-        using MySqlCommand command = new MySqlCommand(sql, connection);
-        command.Parameters.AddWithValue("@RoomNumber", roomNumber);
-        command.Parameters.AddWithValue("@RoomTypeId", roomTypeId);
-        command.Parameters.AddWithValue("@Price", pricePerNight);
-        command.ExecuteNonQuery();
-
+        using (var connection = db.CreateConnection())
+        {
+            connection.Open();
+            var command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@RoomNumber", roomNumber);
+            command.Parameters.AddWithValue("@RoomTypeId", roomTypeId);
+            command.Parameters.AddWithValue("@Price", pricePerNight);
+            command.ExecuteNonQuery();
+        } 
     }
     // Uppdaterar rumstyp, pris och status. Returnerar false om rummet inte finns.
     public bool UpdateRoom(int roomId, int roomTypeId, decimal pricePerNight, string status)
     {
         string sql = "UPDATE Rooms SET RoomTypeId = @RoomTypeId, PricePerNight = @Price, Status = @Status WHERE RoomId = @RoomId";
 
-        using MySqlConnection connection = _db.CreateConnection();
-        connection.Open();
-        using MySqlCommand command = new MySqlCommand(sql, connection);
-        command.Parameters.AddWithValue("@RoomId", roomId);
-        command.Parameters.AddWithValue("@RoomTypeId", roomTypeId);
-        command.Parameters.AddWithValue("@Price", pricePerNight);
-        command.Parameters.AddWithValue("@Status", status);
+        using (var connection = db.CreateConnection())
+        {
+            connection.Open();
+            var command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@RoomId", roomId);
+            command.Parameters.AddWithValue("@RoomTypeId", roomTypeId);
+            command.Parameters.AddWithValue("@Price", pricePerNight);
+            command.Parameters.AddWithValue("@Status", status);
 
-        return command.ExecuteNonQuery() > 0;
+            return command.ExecuteNonQuery() > 0;
+        }
+        
     }
 
-    // Returnerar false om rummet inte finns. Kastar MySqlException om rummet finns i en bokning.
+    // Tar bort ett rum. Returnerar false om rummet inte finns. Kastar MySqlException om rummet finns i en bokning.
     public bool DeleteRoom(int roomId)
     {
         string sql = "DELETE FROM Rooms WHERE RoomId = @RoomId";
 
-        using MySqlConnection connection = _db.CreateConnection();
-        connection.Open();
-        using MySqlCommand command = new MySqlCommand(sql, connection);
-        command.Parameters.AddWithValue("@RoomId", roomId);
+        using (var connection = db.CreateConnection())
+        {
+            connection.Open();
+           var command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@RoomId", roomId);
 
-        return command.ExecuteNonQuery() > 0;
+            return command.ExecuteNonQuery() > 0;
+        }
+      
     }
-
+    //Hämtar alla rum
     public List<Room> GetAllRooms()
     {
         string sql = @"SELECT r.RoomId, r.RoomNumber, rt.Name AS RoomTypeName, r.PricePerNight, r.Status
-                       FROM Rooms r
-                       JOIN RoomTypes rt ON r.RoomTypeId = rt.RoomTypeId
-                       ORDER BY r.RoomNumber";
+        FROM Rooms r
+        JOIN RoomTypes rt ON r.RoomTypeId = rt.RoomTypeId
+        ORDER BY r.RoomNumber";
 
         List<Room> rooms = new List<Room>();
-        using MySqlConnection connection = _db.CreateConnection();
+
+        using(var connection = db.CreateConnection())
+    {
         connection.Open();
-        using MySqlCommand command = new MySqlCommand(sql, connection);
-        using MySqlDataReader reader = command.ExecuteReader();
+        var command = new MySqlCommand(sql, connection);
+        using var reader = command.ExecuteReader();
 
         while (reader.Read())
         {
-            rooms.Add(new Room
+            Room room = new Room();
                 
-            {
-                RoomId = reader.GetInt32("RoomId"),
-                RoomNumber = reader.GetString("RoomNumber"),
-                RoomTypeName = reader.GetString("RoomTypeName"),
-                PricePerNight = reader.GetDecimal("PricePerNight"),
-                Status = reader.GetString("Status")
-            });
-        }
+            
+            room.RoomId = reader.GetInt32("RoomId");
+            room.RoomNumber = reader.GetString("RoomNumber");
+            room.RoomTypeName = reader.GetString("RoomTypeName");
+            room.PricePerNight = reader.GetDecimal("PricePerNight");
+            room.Status = reader.GetString("Status");
+            rooms.Add(room);
+        } 
+    }
         return rooms;
             
-        }
-         // Visar lediga rum: status Available och ingen överlappande bokning 
+    }
+        // Visar lediga rum: status Available och ingen överlappande bokning 
 
        public List<Room> GetAvailableRooms(DateTime checkIn, DateTime checkOut)
     {
@@ -94,8 +105,9 @@ public class RoomRepository
 
         List<Room> rooms = new List<Room>();
 
-        using MySqlConnection connection = _db.CreateConnection();
-        connection.Open();
+        using (var connection = db.CreateConnection())
+        {
+               connection.Open();
         using MySqlCommand command = new MySqlCommand(sql, connection);
         command.Parameters.AddWithValue("@CheckIn", checkIn);
         command.Parameters.AddWithValue("@CheckOut", checkOut);
@@ -103,16 +115,16 @@ public class RoomRepository
 
         while(reader.Read())
         {
-                rooms.Add(new Room
-            {
-                RoomId = reader.GetInt32("RoomId"),
-                RoomNumber = reader.GetString("RoomNumber"),
-                RoomTypeName = reader.GetString("RoomTypeName"),
-                PricePerNight = reader.GetDecimal("PricePerNight"),
-                Status = reader.GetString("Status")
-            });
+            Room room = new Room();
+            room.RoomId = reader.GetInt32("RoomId");
+            room.RoomNumber = reader.GetString("RoomNumber");
+            room.RoomTypeName = reader.GetString("RoomTypeName");
+            room.PricePerNight = reader.GetDecimal("PricePerNight");
+            room.Status = reader.GetString("Status");
+            rooms.Add(room);
         }
-        return rooms;
+    }
+    return rooms;        
     }
 }
 
