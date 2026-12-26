@@ -1,6 +1,5 @@
-using System.Data.Common;
-using System.Diagnostics.CodeAnalysis;
-using System.Threading.Tasks.Dataflow;
+
+
 using MySqlConnector;
 public class BookingRepository : IBookingRepository
 {
@@ -12,8 +11,8 @@ public class BookingRepository : IBookingRepository
     // Skapar bokningen och returnera det nya BookingId
     public int AddBooking(int guestId, DateTime checkIn, DateTime checkOut, decimal totalPrice)
     {
-        string sql = "insert into Bookings (GuestId, CheckIn, CheckOut, Status, TotalPrice, CreatedAt) " +
-        "values (@GuestId, @CheckIn, @CheckOut, 'Booked', @TotalPrice, NOW(()";
+        string sql = "insert into Bookings (GuestId, CheckInDate, CheckOutDate, Status, TotalPrice, CreatedAt) " +
+        "values (@GuestId, @CheckIn, @CheckOut, 'Booked', @TotalPrice, NOW())";
 
         using (var connection = db.CreateConnection())
         {
@@ -33,7 +32,7 @@ public class BookingRepository : IBookingRepository
     // Kopplar ett rum till en bokning
     public void AddRoomToBooking(int bookingId, int roomId, decimal pricePerNight)
     {
-        string sql = "insert into BookingRooms (BookingId, RoomId, BookedPricePerNight) values(@BookingId, @RoomId, @Price)";
+        string sql = "insert into BookingRooms (BookingId, RoomId, BookedPricePerNight) " + "values(@BookingId, @RoomId, @Price)";
 
         using (var connection = db.CreateConnection())
         {
@@ -41,7 +40,7 @@ public class BookingRepository : IBookingRepository
             using MySqlCommand command = new MySqlCommand(sql, connection);
             command.Parameters.AddWithValue("@BookingId", bookingId);
             command.Parameters.AddWithValue("@RoomId", roomId);
-            command.Parameters.AddWithValue("@PricePerNight", pricePerNight);
+            command.Parameters.AddWithValue("@Price", pricePerNight);
             command.ExecuteNonQuery();
         }
     }
@@ -63,14 +62,14 @@ public class BookingRepository : IBookingRepository
             command.Parameters.AddWithValue("@CheckIn", checkIn);
             command.Parameters.AddWithValue("@CheckOut", checkOut);
 
-            long count = Convert.ToInt32(command.ExecuteScalar());
+            int count = Convert.ToInt32(command.ExecuteScalar());
             return count == 0;
         } 
     }
     //Ändra bokningens status
     public bool ChangeStatus(int bookingId, string newStatus)
     {
-        string sql = "update Bookings set Status where BookingId = @BookingId";
+        string sql = "update Bookings set Status = @Status where BookingId = @BookingId";
 
         using(var connection = db.CreateConnection())
         {
