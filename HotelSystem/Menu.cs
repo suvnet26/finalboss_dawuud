@@ -180,6 +180,10 @@ public class Menu
             {
                 Console.WriteLine("Rummet finns inte bland de lediga.");
             }
+            else if (selectedRooms.Contains(chosen))
+            {
+                Console.WriteLine("Rummet är redan valt. ");
+            }
             else
             {
                 selectedRooms.Add(chosen);
