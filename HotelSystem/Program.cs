@@ -11,8 +11,7 @@ string user = Console.ReadLine() ?? "";
 Console.Write("Lösenord för databasen: ");
 string password = Console.ReadLine() ?? "";
 
-string connectionString = $"Server=localhost;Port=3306;Database=yh_dawuud_hotelsystem;User ID={user};Password={password};";
-
+string connectionString = $"Server=comet-direct.usbx.me;Port=17815;Database=yh_dawuud_hotelsystem;User ID={user};Password={password};";
 Database db = new Database(connectionString);
 
 try
