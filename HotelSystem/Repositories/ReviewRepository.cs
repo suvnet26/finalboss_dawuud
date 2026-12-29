@@ -11,7 +11,7 @@ public class ReviewRepository
     //Spara en recensiion för en bokning
     public void AddReview(int bookingId, int rating, string comment)
     {
-        string sql = "insert into Review (BookingId, Rating, Comment, CreatedAt) " +
+        string sql = "insert into Reviews (BookingId, Rating, Comment, CreatedAt) " +
         "values (@BookingId, @Rating, @Comment, NOW())";
 
         using (var connection = db.CreateConnection())
