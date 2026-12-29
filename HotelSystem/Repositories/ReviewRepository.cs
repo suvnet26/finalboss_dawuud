@@ -25,7 +25,7 @@ public class ReviewRepository
         }
     }
     //Hämtar alla recensioner med gästen namn
-    public List<Review> GetAllReview()
+    public List<Review> GetAllReviews()
     {
         string sql = "select rv.ReviewId, rv.BookingId, g.Name as GuestName, rv.Rating,        rv.Comment, rv.CreatedAt " + 
         "from Reviews rv " +
